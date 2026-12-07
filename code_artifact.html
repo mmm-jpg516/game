@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>均的遊戲大廳 | ARCADE PARTY</title>
+  <style>
+    /* 變數定義：預設為深色電競霓虹派對模式 */
+    :root[data-theme="dark"] {
+      --bg-color: #090514;
+      --bg-grid: rgba(236, 72, 153, 0.08);
+      --card-bg: rgba(22, 14, 42, 0.82);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --text-main: #ffffff;
+      --text-sub: #cbd5e1;
+      --c-cyan: #00f5d4;
+      --c-blue: #3b82f6;
+      --c-purple: #9b5de5;
+      --c-pink: #f15bb5;
+      --c-yellow: #fee440;
+      --c-orange: #ff6b35;
+      --btn-text: #ffffff;
+      --blob-opacity: 0.45;
+    }
+
+    /* 明亮糖果淺色模式變數 */
+    :root[data-theme="light"] {
+      --bg-color: #fff5fb;
+      --bg-grid: rgba(236, 72, 153, 0.07);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(236, 72, 153, 0.25);
+      --text-main: #1e1b4b;
+      --text-sub: #4c1d95;
+      --c-cyan: #06b6d4;
+      --c-blue: #2563eb;
+      --c-purple: #7c3aed;
+      --c-pink: #ec4899;
+      --c-yellow: #f59e0b;
+      --c-orange: #ea580c;
+      --btn-text: #ffffff;
+      --blob-opacity: 0.32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(155, 93, 229, 0.24), transparent 60%),
+        radial-gradient(rgba(241, 91, 181, 0.16) 1.5px, transparent 1.5px),
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 48px 48px, 48px 48px;
+      background-position: 0 0, 12px 12px, 0 0, 0 0;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2rem 1.5rem;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景動態漂浮彩色光球與幾何粒子 */
+    .party-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: var(--blob-opacity);
+      animation: floatBlob 14s infinite alternate ease-in-out;
+    }
+
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--c-pink);
+      top: -80px;
+      left: -60px;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: var(--c-cyan);
+      bottom: -100px;
+      right: -80px;
+      animation-delay: -4s;
+    }
+
+    .blob-3 {
+      width: 280px;
+      height: 280px;
+      background: var(--c-yellow);
+      top: 40%;
+      left: 55%;
+      animation-delay: -8s;
+    }
+
+    .shape {
+      position: absolute;
+      font-size: 1.8rem;
+      opacity: 0.35;
+      animation: spinFloat 14s infinite ease-in-out;
+      user-select: none;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.12); }
+      100% { transform: translate(-30px, 40px) scale(0.95); }
+    }
+
+    @keyframes spinFloat {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      50% { transform: translateY(-24px) rotate(180deg) scale(1.15); }
+      100% { transform: translateY(0) rotate(360deg) scale(1); }
+    }
+
+    /* 確保內容在背景之上 */
+    header, .hero, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      position: relative;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(241, 91, 181, 0.25);
+    }
+
+    .status-badge::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-cyan), var(--c-pink), var(--c-yellow));
+      z-index: -1;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      background-color: var(--c-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--c-cyan);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* 主題切換按鈕 */
+    .theme-toggle {
+      background: linear-gradient(135deg, var(--c-purple), var(--c-pink));
+      border: none;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(241, 91, 181, 0.4);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 6px 20px rgba(241, 91, 181, 0.6);
+    }
+
+    /* 主標題區塊 */
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+      max-width: 720px;
+      position: relative;
+    }
+
+    .crown-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+      animation: bounceCrown 2.6s infinite ease-in-out;
+      filter: drop-shadow(0 4px 12px rgba(254, 228, 64, 0.45));
+    }
+
+    .sparkle-star {
+      font-size: 1.3rem;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes bounceCrown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.8) rotate(-15deg); }
+      100% { opacity: 1; transform: scale(1.25) rotate(15deg); }
+    }
+
+    .hero-sub {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--c-cyan), var(--c-yellow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #00f5d4, #fee440, #f15bb5, #9b5de5, #00f5d4);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 5s linear infinite;
+      margin-bottom: 0.9rem;
+      filter: drop-shadow(0 4px 16px rgba(241, 91, 181, 0.3));
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .hero p {
+      color: var(--text-sub);
+      font-size: 1.08rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* 遊戲卡片網格 */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 2.2rem;
+      width: 100%;
+      max-width: 920px;
+      margin-bottom: 3rem;
+    }
+
+    /* 七彩流光發光卡片 */
+    .game-card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(14px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+      z-index: 1;
+    }
+
+    /* 彩色發光外框 */
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--c-cyan), var(--c-blue), var(--c-purple));
+      z-index: -2;
+      transition: opacity 0.3s ease;
+    }
+
+    .game-card.dice-card::before {
+      background: linear-gradient(135deg, var(--c-pink), var(--c-orange), var(--c-yellow));
+    }
+
+    /* 卡片內層背景遮罩 */
+    .game-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 23px;
+      background: var(--card-bg);
+      z-index: -1;
+    }
+
+    /* 背景浮水印大圖騰裝飾 */
+    .bg-watermark {
+      position: absolute;
+      right: -8px;
+      bottom: 65px;
+      font-size: 6.5rem;
+      opacity: 0.08;
+      transform: rotate(-12deg);
+      pointer-events: none;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      letter-spacing: -12px;
+    }
+
+    .corner-sticker {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 1.4rem;
+      opacity: 0.75;
+      pointer-events: none;
+      transition: transform 0.3s ease;
+    }
+
+    .game-card:hover .corner-sticker {
+      transform: scale(1.25) rotate(15deg);
+    }
+
+    .game-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 18px 36px -10px rgba(0, 245, 212, 0.45);
+    }
+
+    .game-card.dice-card:hover {
+      box-shadow: 0 18px 36px -10px rgba(241, 91, 181, 0.5);
+    }
+
+    .game-card:hover .bg-watermark {
+      transform: rotate(0deg) scale(1.1);
+      opacity: 0.14;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .game-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.25), rgba(155, 93, 229, 0.25));
+      border: 2px solid rgba(0, 245, 212, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 6px 16px rgba(0, 245, 212, 0.25);
+    }
+
+    .dice-card .game-icon {
+      background: linear-gradient(135deg, rgba(241, 91, 181, 0.25), rgba(254, 228, 64, 0.25));
+      border-color: rgba(241, 91, 181, 0.5);
+      box-shadow: 0 6px 16px rgba(241, 91, 181, 0.25);
+    }
+
+    .game-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-cyan), var(--c-blue));
+      color: #ffffff;
+      letter-spacing: 0.05em;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    .dice-card .game-tag {
+      background: linear-gradient(90deg, var(--c-pink), var(--c-orange));
+      box-shadow: 0 3px 10px rgba(241, 91, 181, 0.35);
+    }
+
+    .game-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 0.75rem;
+      color: var(--text-main);
+    }
+
+    .game-desc {
+      color: var(--text-sub);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      margin-bottom: 1.4rem;
+      flex-grow: 1;
+    }
+
+    /* 趣味能力值小徽章列 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1.6rem;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      color: var(--text-main);
+    }
+
+    .dice-card .mini-badge {
+      background: rgba(241, 91, 181, 0.12);
+      border-color: rgba(241, 91, 181, 0.3);
+    }
+
+    /* 開始遊玩按鈕：高飽和漸層 */
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.06em;
+      color: var(--btn-text);
+      background: linear-gradient(135deg, #00f5d4, #3b82f6, #9b5de5);
+      background-size: 150% auto;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .dice-card .play-btn {
+      background: linear-gradient(135deg, #f15bb5, #ff6b35, #fee440);
+      background-size: 150% auto;
+      box-shadow: 0 6px 20px rgba(241, 91, 181, 0.45);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .play-btn:hover {
+      background-position: right center;
+      filter: brightness(1.08);
+      transform: scale(1.03);
+    }
+
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 頁尾 */
+    footer {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 動態繽紛背景粒子與光球 -->
+  <div class="party-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <span class="shape" style="top: 10%; left: 8%; font-size: 2.2rem;">🎮</span>
+    <span class="shape" style="top: 16%; right: 10%; font-size: 2.1rem; animation-delay: -2s;">🕹️</span>
+    <span class="shape" style="top: 38%; left: 5%; font-size: 1.9rem; animation-delay: -4s;">👾</span>
+    <span class="shape" style="top: 44%; right: 7%; font-size: 2rem; animation-delay: -6s;">🏆</span>
+    <span class="shape" style="bottom: 24%; left: 10%; font-size: 2rem; animation-delay: -8s;">🎯</span>
+    <span class="shape" style="bottom: 18%; right: 11%; font-size: 2.1rem; animation-delay: -10s;">💎</span>
+    <span class="shape" style="top: 26%; left: 26%; color: #fee440; animation-delay: -3s;">⭐</span>
+    <span class="shape" style="bottom: 32%; right: 25%; color: #00f5d4; animation-delay: -7s;">✨</span>
+  </div>
+
+  <!-- 頂部狀態列與主題切換 -->
+  <header>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>ARCADE PARTY</span>
+    </div>
+    <button class="theme-toggle" id="themeBtn" aria-label="切換深淺色模式">
+      <span id="themeIcon">🍬</span>
+      <span id="themeText">糖果淺色</span>
+    </button>
+  </header>
+
+  <!-- 主標題區 -->
+  <section class="hero">
+    <div class="crown-emblem" aria-hidden="true">
+      <span class="sparkle-star">✨</span>
+      <span>👑</span>
+      <span class="sparkle-star" style="animation-delay: -0.9s;">✨</span>
+    </div>
+    <div class="hero-sub">🎮 SELECT YOUR CHALLENGE 🏆</div>
+    <h1>均的遊戲大廳</h1>
+    <p>歡迎來到超活力電玩派對大廳！挑選你的專屬戰場，測試反應力與爆棚幸運值。</p>
+  </section>
+
+  <!-- 遊戲卡片區 -->
+  <main class="lobby-grid">
+    
+    <!-- 卡片 1：猜拳終極大對決 -->
+    <article class="game-card">
+      <div class="bg-watermark" aria-hidden="true">✊✌️🖐️</div>
+      <div class="corner-sticker" aria-hidden="true">⚡</div>
+      <div>
+        <div class="card-header">
+          <div class="game-icon">✌️</div>
+          <span class="game-tag">⚔️ STRATEGY • 1V1</span>
+        </div>
+        <h2 class="game-title">猜拳終極大對決</h2>
+        <p class="game-desc">
+          經典剪刀、石頭、布的心理博弈戰場！預判電腦對手的出招節奏，在關鍵時刻出奇制勝，奪下連勝最高榮耀。
+        </p>
+        <div class="badge-row">
+          <span class="mini-badge">🧠 心理博弈 ★★★★★</span>
+          <span class="mini-badge">⚡ 節奏極快</span>
+          <span class="mini-badge">🏅 連勝挑戰</span>
+        </div>
+      </div>
+      <a href="rps.html" class="play-btn">
+        <span>🕹️ 開始遊玩</span>
+      </a>
+    </article>
+
+    <!-- 卡片 2：擲雙骰子大對決 -->
+    <article class="game-card dice-card">
+      <div class="bg-watermark" aria-hidden="true">🎲🎯💰</div>
+      <div class="corner-sticker" aria-hidden="true">🍀</div>
+      <div>
+        <div class="card-header">
+          <div class="game-icon">🎲</div>
+          <span class="game-tag">🎰 LUCK • DOUBLE DICE</span>
+        </div>
+        <h2 class="game-title">擲雙骰子大對決</h2>
+        <p class="game-desc">
+          考驗純粹運氣與膽識的雙骰競技場！同時擲出兩顆骰子拼點數總和，看看誰才是真正的天選幸運之王。
+        </p>
+        <div class="badge-row">
+          <span class="mini-badge">🍀 幸運指數 ★★★★★</span>
+          <span class="mini-badge">🔥 雙倍刺激</span>
+          <span class="mini-badge">👑 賭神對決</span>
+        </div>
+      </div>
+      <a href="dice.html" class="play-btn">
+        <span>🎲 開始遊玩</span>
+      </a>
+    </article>
+
+  </main>
+
+  <!-- 頁尾資訊 -->
+  <footer>
+    <p>Hosted on GitHub Pages • 均的遊戲大廳 Arcade Edition</p>
+  </footer>
+
+  <!-- 深淺色模式切換腳本 -->
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const htmlEl = document.documentElement;
+
+    themeBtn.addEventListener('click', () => {
+      const currentTheme = htmlEl.getAttribute('data-theme');
+      if (currentTheme === 'dark') {
+        htmlEl.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '🌌';
+        themeText.textContent = '霓虹深色';
+      } else {
+        htmlEl.setAttribute('data-theme', 'dark');
+        themeIcon.textContent = '🍬';
+        themeText.textContent = '糖果淺色';
+      }
+    });
+  </script>
+</body>
+</html>
